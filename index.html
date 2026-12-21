@@ -3,238 +3,594 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>しょくひノート｜かんたん食費管理アプリ</title>
+  <meta name="description" content="毎月の食費を記録し、月別推移や食品別グラフで支出を可視化。予算超過をお知らせする家計サポートアプリ「しょくひノート」">
+  <title>しょくひノート | 食費記録・可視化・予算管理アプリ</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <header class="app-header">
+  <a href="#main-content" class="skip-link">本文へ移動</a>
+
+  <!-- Header -->
+  <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🥬</span>
-        <div>
-          <h1>しょくひノート</h1>
-          <p class="brand-sub">毎月の食費を見える化・使いすぎ防止</p>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="4" y="3" width="28" height="30" rx="7" fill="#2E7D5B"/>
+            <rect x="9" y="8" width="18" height="20" rx="3" fill="#FAF9F6"/>
+            <path d="M13 18C13 14.5 16 12 20.5 12C20.5 16.5 18 19.5 14.5 19.5C13.9 19.5 13.4 19.3 13 19.1" fill="#3A9B70"/>
+            <path d="M13 21.5L17.5 16.5" stroke="#2E7D5B" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="13" y1="24" x2="23" y2="24" stroke="#B8C9C0" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">しょくひノート</h1>
+          <p class="brand-tagline">毎日の食費が、ひと目でわかる。</p>
         </div>
       </div>
-      <div class="header-actions">
-        <label class="month-picker-label">
-          <span>表示月</span>
-          <input type="month" id="monthPicker">
-        </label>
-        <button type="button" id="openPremiumBtn" class="btn btn-premium">
-          📷 レシート読取 (有料)
+
+      <div class="header-controls">
+        <div class="month-switcher" aria-label="表示月の切り替え">
+          <button type="button" id="prev-month-btn" class="icon-btn" aria-label="前の月">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span id="current-month-label" class="month-label" aria-live="polite">2026年12月</span>
+          <button type="button" id="next-month-btn" class="icon-btn" aria-label="次の月">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="plan-status-btn" class="plan-pill plan-free" title="プラン確認・アップグレード">
+          <span class="plan-dot" aria-hidden="true"></span>
+          <span id="plan-status-text">無料プラン</span>
+        </button>
+
+        <button type="button" id="open-add-modal-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>記録する</span>
         </button>
       </div>
     </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="main-nav" aria-label="メインナビゲーション">
+      <div class="nav-inner" role="tablist">
+        <button type="button" role="tab" id="tab-dashboard" class="nav-tab is-active" data-tab="dashboard" aria-selected="true" aria-controls="panel-dashboard">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>ダッシュボード</span>
+        </button>
+        <button type="button" role="tab" id="tab-history" class="nav-tab" data-tab="history" aria-selected="false" aria-controls="panel-history">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>記録一覧</span>
+        </button>
+        <button type="button" role="tab" id="tab-receipt" class="nav-tab" data-tab="receipt" aria-selected="false" aria-controls="panel-receipt">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+          <span>レシート読取</span>
+          <span class="badge-pro">PRO</span>
+        </button>
+        <button type="button" role="tab" id="tab-insights" class="nav-tab" data-tab="insights" aria-selected="false" aria-controls="panel-insights">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span>分析・節約</span>
+        </button>
+        <button type="button" role="tab" id="tab-settings" class="nav-tab" data-tab="settings" aria-selected="false" aria-controls="panel-settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>プラン・設定</span>
+        </button>
+      </div>
+    </nav>
   </header>
 
-  <main class="container">
-    <!-- 予算超過・注意アラート -->
-    <section id="budgetAlert" class="alert-banner hidden" role="alert">
-      <span id="budgetAlertIcon" class="alert-icon">⚠️</span>
-      <div class="alert-text">
-        <strong id="budgetAlertTitle">予算を超過しています！</strong>
-        <p id="budgetAlertMessage"></p>
+  <main id="main-content" class="container">
+    <!-- Dynamic Budget Alert Banner -->
+    <div id="budget-alert-banner" class="alert-banner" role="alert" hidden>
+      <div class="alert-icon" id="alert-icon" aria-hidden="true"></div>
+      <div class="alert-body">
+        <strong id="alert-title" class="alert-title"></strong>
+        <p id="alert-message" class="alert-message"></p>
+      </div>
+      <button type="button" id="alert-action-btn" class="btn btn-sm btn-ghost">内訳を見る</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="panel-dashboard" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-dashboard">
+      <!-- KPI Summary Grid -->
+      <div class="kpi-grid">
+        <article class="card kpi-card">
+          <p class="kpi-label">選択月の食費合計</p>
+          <p class="kpi-value" id="kpi-total">¥0</p>
+          <p class="kpi-sub" id="kpi-mom">先月比 --</p>
+        </article>
+        <article class="card kpi-card" id="kpi-budget-card">
+          <p class="kpi-label" id="kpi-remaining-label">予算の残り</p>
+          <p class="kpi-value" id="kpi-remaining">¥0</p>
+          <p class="kpi-sub" id="kpi-budget-ratio">予算 ¥35,000 中 0%</p>
+        </article>
+        <article class="card kpi-card">
+          <p class="kpi-label">1日あたりの平均</p>
+          <p class="kpi-value" id="kpi-daily-avg">¥0</p>
+          <p class="kpi-sub" id="kpi-projection">月末着地予測 --</p>
+        </article>
+        <article class="card kpi-card">
+          <p class="kpi-label">記録件数</p>
+          <p class="kpi-value" id="kpi-count">0件</p>
+          <p class="kpi-sub" id="kpi-top-cat">最多カテゴリ --</p>
+        </article>
+      </div>
+
+      <!-- Budget Meter Card -->
+      <article class="card budget-meter-card">
+        <div class="card-header-inline">
+          <div>
+            <h2 class="card-title">今月の予算達成状況</h2>
+            <p class="card-subtitle" id="budget-meter-caption">設定予算に対する現在の消化ペース</p>
+          </div>
+          <button type="button" id="quick-edit-budget-btn" class="btn btn-sm btn-outline">予算を変更</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progress-track">
+          <div class="progress-fill" id="budget-progress-fill" style="width: 0%;"></div>
+          <div class="progress-threshold-marker" id="budget-threshold-marker" title="アラート通知ライン"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-spent-text">支出: ¥0</span>
+          <span id="progress-threshold-text">アラート通知: 80%</span>
+          <span id="progress-budget-text">予算: ¥35,000</span>
+        </div>
+      </article>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <!-- Monthly Trend Bar Chart -->
+        <article class="card chart-card">
+          <div class="card-header-inline">
+            <div>
+              <h2 class="card-title">月ごとの食費推移</h2>
+              <p class="card-subtitle">直近6か月と予算ライン（棒をクリックで月移動）</p>
+            </div>
+            <div class="chart-legend-inline">
+              <span class="legend-chip"><span class="dot dot-ok"></span>予算内</span>
+              <span class="legend-chip"><span class="dot dot-over"></span>超過</span>
+              <span class="legend-chip"><span class="dash-line"></span>予算</span>
+            </div>
+          </div>
+          <div class="svg-chart-wrap" id="monthly-chart-wrap">
+            <svg id="monthly-bar-chart" viewBox="0 0 660 260" class="chart-svg" role="img" aria-label="直近6か月の食費推移棒グラフ"></svg>
+            <div id="monthly-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+        </article>
+
+        <!-- Category Donut Chart -->
+        <article class="card chart-card">
+          <div class="card-header-inline">
+            <div>
+              <h2 class="card-title">食品別の支出内訳</h2>
+              <p class="card-subtitle">項目をクリックすると記録一覧で絞り込みます</p>
+            </div>
+          </div>
+          <div class="donut-layout">
+            <div class="svg-chart-wrap donut-wrap">
+              <svg id="category-donut-chart" viewBox="0 0 240 240" class="chart-svg" role="img" aria-label="食品別支出のドーナツグラフ"></svg>
+              <div id="donut-tooltip" class="chart-tooltip" hidden></div>
+            </div>
+            <ul id="category-legend" class="category-legend" aria-label="食品カテゴリ内訳一覧"></ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recent Records & Promo Banner -->
+      <div class="dashboard-bottom-grid">
+        <article class="card recent-card">
+          <div class="card-header-inline">
+            <h2 class="card-title">最近の記録</h2>
+            <button type="button" class="btn btn-sm btn-ghost" data-goto-tab="history">すべて見る →</button>
+          </div>
+          <ul id="recent-list" class="recent-list"></ul>
+        </article>
+
+        <article class="card promo-card">
+          <div class="promo-badge-row">
+            <span class="badge-pro badge-pro-lg">プラスプラン</span>
+            <span class="promo-price">月額 ¥480<small>（デモ）</small></span>
+          </div>
+          <h3 class="promo-title">レシートを撮るだけで自動記帳</h3>
+          <p class="promo-desc">手入力の手間をゼロに。食品ごとの自動分類、CSV出力、家族とのリアルタイム共有、AI節約アドバイスが使えます。</p>
+          <ul class="promo-features">
+            <li>レシートの自動読み取り（OCR）無制限</li>
+            <li>家族・パートナーとの家計簿共有</li>
+            <li>詳細分析レポート＆CSVエクスポート</li>
+          </ul>
+          <button type="button" id="dashboard-try-pro-btn" class="btn btn-pro btn-block">レシート読取を試す</button>
+        </article>
       </div>
     </section>
 
-    <!-- 上段：サマリー＆記録フォーム -->
-    <div class="grid-top">
-      <!-- 今月の予算サマリー -->
-      <section class="card summary-card">
-        <div class="card-header">
-          <h2 id="summaryMonthTitle">今月の食費状況</h2>
-          <button type="button" id="editBudgetBtn" class="btn btn-outline btn-sm">予算を設定</button>
-        </div>
-
-        <div class="summary-numbers">
-          <div class="stat-box">
-            <span class="stat-label">今月の食費合計</span>
-            <strong id="totalSpent" class="stat-value">¥0</strong>
+    <!-- TAB 2: HISTORY -->
+    <section id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <article class="card">
+        <div class="card-header-inline wrap-mobile">
+          <div>
+            <h2 class="card-title">記録一覧（<span id="history-month-title">2026年12月</span>）</h2>
+            <p class="card-subtitle" id="history-summary-text">0件・合計 ¥0</p>
           </div>
-          <div class="stat-box">
-            <span class="stat-label">月間予算</span>
-            <strong id="budgetAmount" class="stat-value">¥30,000</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label" id="remainingLabel">残り予算</span>
-            <strong id="remainingAmount" class="stat-value stat-safe">¥30,000</strong>
+          <div class="header-actions-inline">
+            <button type="button" id="export-csv-btn" class="btn btn-sm btn-outline">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>CSV出力</span>
+              <span class="badge-pro">PRO</span>
+            </button>
+            <button type="button" id="history-add-btn" class="btn btn-sm btn-primary">+ 記録を追加</button>
           </div>
         </div>
 
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span>予算消化率</span>
-            <strong id="usagePercent">0%</strong>
+        <div class="filter-bar">
+          <div class="filter-group search-group">
+            <label for="filter-search" class="sr-only">品名やメモを検索</label>
+            <input type="search" id="filter-search" class="input" placeholder="品名・お店・メモで検索...">
           </div>
-          <div class="progress-bar">
-            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+          <div class="filter-group">
+            <label for="filter-category" class="sr-only">カテゴリで絞り込み</label>
+            <select id="filter-category" class="select">
+              <option value="all">すべての食品カテゴリ</option>
+            </select>
           </div>
+          <div class="filter-group">
+            <label for="filter-sort" class="sr-only">並び替え</label>
+            <select id="filter-sort" class="select">
+              <option value="date-desc">日付が新しい順</option>
+              <option value="date-asc">日付が古い順</option>
+              <option value="amount-desc">金額が高い順</option>
+              <option value="amount-asc">金額が安い順</option>
+            </select>
+          </div>
+          <button type="button" id="clear-filters-btn" class="btn btn-sm btn-ghost">条件クリア</button>
         </div>
 
-        <!-- 予算編集エリア（トグル表示） -->
-        <form id="budgetForm" class="budget-form hidden">
-          <label for="budgetInput">月の食費予算（円）</label>
-          <div class="budget-input-row">
-            <input type="number" id="budgetInput" min="1000" step="1000" required>
-            <button type="submit" class="btn btn-primary btn-sm">保存</button>
-            <button type="button" id="cancelBudgetBtn" class="btn btn-outline btn-sm">取消</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 食費の記録フォーム -->
-      <section class="card form-card">
-        <div class="card-header">
-          <h2>購入金額を記録</h2>
-          <span class="badge-free">基本無料</span>
+        <div class="table-responsive">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>食品カテゴリ</th>
+                <th>品名・お店</th>
+                <th class="text-right">金額</th>
+                <th class="text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="records-table-body"></tbody>
+          </table>
         </div>
+        <div id="records-empty-state" class="empty-state" hidden>
+          <p class="empty-title">該当する記録がありません</p>
+          <p class="empty-desc">右上の「記録する」ボタンから購入金額を追加するか、絞り込み条件を変更してください。</p>
+        </div>
+      </article>
+    </section>
 
-        <form id="expenseForm" class="expense-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="dateInput">日付</label>
-              <input type="date" id="dateInput" required>
+    <!-- TAB 3: RECEIPT OCR (PRO) -->
+    <section id="panel-receipt" class="tab-panel" role="tabpanel" aria-labelledby="tab-receipt" hidden>
+      <!-- Locked Banner for Free Users -->
+      <article class="card pro-gate-card" id="receipt-pro-gate">
+        <div class="pro-gate-visual" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="64" height="64" fill="none">
+            <rect x="16" y="8" width="48" height="64" rx="6" fill="#F0EDFF" stroke="#6C5CE7" stroke-width="2.5"/>
+            <line x1="25" y1="22" x2="55" y2="22" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="25" y1="32" x2="55" y2="32" stroke="#B8B0F5" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="25" y1="42" x2="46" y2="42" stroke="#B8B0F5" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="12" y1="50" x2="68" y2="50" stroke="#E07A5F" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3"/>
+            <circle cx="58" cy="58" r="14" fill="#6C5CE7"/>
+            <path d="M53 58l3.5 3.5L63.5 54" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="badge-pro badge-pro-lg">プラスプラン限定機能（月額 ¥480）</span>
+        <h2 class="pro-gate-title">レシート自動読み取り（OCR）</h2>
+        <p class="pro-gate-desc">スマホで撮ったレシートをアップロードするだけで、品名・金額・食品カテゴリを自動で読み取って一括記帳します。</p>
+        <p class="demo-note">※ このWebアプリ版はフロントエンドのみで構成されているため、有料プランの有効化およびOCR読み取りはデモ動作です（実際の課金は発生しません）。</p>
+        <div class="pro-gate-actions">
+          <button type="button" id="unlock-pro-from-receipt-btn" class="btn btn-pro">プラスプランをデモ体験する（無料）</button>
+          <button type="button" class="btn btn-outline" data-goto-tab="settings">プラン比較を見る</button>
+        </div>
+      </article>
+
+      <!-- Active Receipt Scanner UI (Shown when Plus Demo is active) -->
+      <article class="card" id="receipt-scanner-workspace" hidden>
+        <div class="card-header-inline wrap-mobile">
+          <div>
+            <div class="title-with-badge">
+              <h2 class="card-title">レシート自動読み取り</h2>
+              <span class="badge-pro">PRO デモ稼働中</span>
             </div>
-            <div class="form-group">
-              <label for="categoryInput">食品カテゴリ</label>
-              <select id="categoryInput" required>
-                <option value="野菜・果物">野菜・果物</option>
-                <option value="肉・魚">肉・魚</option>
-                <option value="主食・パン">主食・パン</option>
-                <option value="乳製品・卵">乳製品・卵</option>
-                <option value="お菓子・飲料">お菓子・飲料</option>
-                <option value="外食・総菜">外食・総菜</option>
-                <option value="その他食品">その他食品</option>
+            <p class="card-subtitle">画像を読み込むか、サンプルレシートで自動分類を体験できます（通信なしのデモ解析です）。</p>
+          </div>
+          <button type="button" id="revert-free-btn" class="btn btn-sm btn-ghost">無料プランに戻す</button>
+        </div>
+
+        <div class="scanner-grid">
+          <div class="upload-area" id="receipt-dropzone">
+            <input type="file" id="receipt-file-input" accept="image/*" hidden>
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="upload-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <p class="upload-title">レシート画像を選択またはドロップ</p>
+            <p class="upload-sub">JPG / PNG 対応（ローカルでデモ解析）</p>
+            <button type="button" id="select-receipt-file-btn" class="btn btn-outline btn-sm">ファイルを選ぶ</button>
+          </div>
+
+          <div class="sample-receipts-box">
+            <h3 class="subsection-title">サンプルレシートで試す</h3>
+            <div class="sample-receipt-list">
+              <button type="button" class="sample-receipt-btn" data-sample="supermarket">
+                <strong>スーパー「フレッシュ市場」</strong>
+                <span>野菜・肉・牛乳・パンなど 5品（¥2,180）</span>
+              </button>
+              <button type="button" class="sample-receipt-btn" data-sample="convenience">
+                <strong>コンビニ「みどりマート」</strong>
+                <span>弁当・おにぎり・お茶・スイーツ 4品（¥1,060）</span>
+              </button>
+              <button type="button" class="sample-receipt-btn" data-sample="bulk">
+                <strong>業務用ストア（まとめ買い）</strong>
+                <span>お米・調味料・冷凍食品など 4品（¥4,340）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scanning Animation State -->
+        <div id="scan-loading" class="scan-loading" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="scan-loading-text">レシートの品目と金額を解析しています...</p>
+        </div>
+
+        <!-- Parsed Preview & Editable Items -->
+        <div id="scan-result" class="scan-result" hidden>
+          <div class="card-header-inline wrap-mobile">
+            <div>
+              <h3 class="subsection-title" id="scan-store-title">読み取り結果</h3>
+              <p class="card-subtitle">内容を確認・修正してから「まとめて記録」を押してください。</p>
+            </div>
+            <label class="inline-field">
+              <span>購入日</span>
+              <input type="date" id="scan-date-input" class="input input-sm">
+            </label>
+          </div>
+          <div id="scan-items-list" class="scan-items-list"></div>
+          <div class="scan-footer">
+            <p class="scan-total">合計: <strong id="scan-total-amount">¥0</strong></p>
+            <div class="header-actions-inline">
+              <button type="button" id="cancel-scan-btn" class="btn btn-outline">キャンセル</button>
+              <button type="button" id="commit-scan-btn" class="btn btn-primary">この内容でまとめて記録</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: INSIGHTS & COACH -->
+    <section id="panel-insights" class="tab-panel" role="tabpanel" aria-labelledby="tab-insights" hidden>
+      <div class="insights-grid">
+        <article class="card">
+          <h2 class="card-title">今月のペース分析（無料）</h2>
+          <p class="card-subtitle">選択中の月の支出データから、予算に対する進み具合を自動計算します。</p>
+          <div id="pace-metrics" class="pace-metrics"></div>
+        </article>
+
+        <article class="card">
+          <div class="title-with-badge">
+            <h2 class="card-title">AI食費アドバイス</h2>
+            <span class="badge-pro">PRO</span>
+          </div>
+          <p class="card-subtitle">あなたの食品別バランスから節約のヒントを提案します。</p>
+          <div id="coach-advice-area"></div>
+        </article>
+      </div>
+
+      <article class="card mt-card">
+        <h2 class="card-title">カテゴリ別 支出ランキング（前月比）</h2>
+        <p class="card-subtitle">先月より増えた食品カテゴリを早めに把握できます。</p>
+        <div id="category-comparison-list" class="comparison-list"></div>
+      </article>
+    </section>
+
+    <!-- TAB 5: PRICING & SETTINGS -->
+    <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <!-- Budget & Alert Settings -->
+      <article class="card">
+        <h2 class="card-title">予算・通知アラート設定</h2>
+        <p class="card-subtitle">生活スタイルに合わせた目安を選ぶか、ご自身の予算額を入力してください。</p>
+
+        <div class="persona-presets" aria-label="世帯タイプ別予算目安">
+          <button type="button" class="preset-chip" data-budget="25000">
+            <strong>学生の一人暮らし</strong>
+            <span>目安 ¥25,000 / 月</span>
+          </button>
+          <button type="button" class="preset-chip" data-budget="35000">
+            <strong>社会人の一人暮らし</strong>
+            <span>目安 ¥35,000 / 月</span>
+          </button>
+          <button type="button" class="preset-chip" data-budget="60000">
+            <strong>二人暮らし</strong>
+            <span>目安 ¥60,000 / 月</span>
+          </button>
+          <button type="button" class="preset-chip" data-budget="85000">
+            <strong>ファミリー世帯</strong>
+            <span>目安 ¥85,000 / 月</span>
+          </button>
+        </div>
+
+        <form id="settings-form" class="settings-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="setting-budget">毎月の食費予算（円）</label>
+              <input type="number" id="setting-budget" class="input" min="1000" max="500000" step="500" required>
+            </div>
+            <div class="form-field">
+              <label for="setting-threshold">事前アラート通知ライン（%）</label>
+              <select id="setting-threshold" class="select">
+                <option value="70">予算の 70% でお知らせ</option>
+                <option value="80">予算の 80% でお知らせ（推奨）</option>
+                <option value="90">予算の 90% でお知らせ</option>
               </select>
             </div>
           </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="itemInput">品名・メモ</label>
-              <input type="text" id="itemInput" placeholder="例：スーパーでキャベツと卵" maxlength="40" required>
-            </div>
-            <div class="form-group">
-              <label for="amountInput">金額（円）</label>
-              <input type="number" id="amountInput" placeholder="例：1280" min="1" max="999999" required>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-full">＋ 支出を記録する</button>
+          <div class="form-actions-inline">
+            <button type="submit" class="btn btn-primary">設定を保存する</button>
+            <button type="button" id="browser-notify-btn" class="btn btn-outline">ブラウザ通知を許可する</button>
           </div>
         </form>
-      </section>
-    </div>
+      </article>
 
-    <!-- 中段：グラフ2種 -->
-    <div class="grid-charts">
-      <!-- 食品別グラフ -->
-      <section class="card">
-        <div class="card-header">
-          <h2>食品別の支出割合</h2>
-          <span class="card-note" id="categoryChartNote">選択中の月</span>
+      <!-- Pricing Plans -->
+      <article class="card mt-card">
+        <div class="card-header-inline wrap-mobile">
+          <div>
+            <h2 class="card-title">料金プラン</h2>
+            <p class="card-subtitle">基本機能はずっと無料。レシート自動読み取りなどの便利機能はプラスプランでご利用いただけます。</p>
+          </div>
+          <span class="demo-pill">※ デモ用シミュレーション</span>
         </div>
-        <div class="donut-layout">
-          <div class="donut-wrap" id="donutChartContainer"></div>
-          <ul id="categoryLegend" class="legend-list"></ul>
-        </div>
-      </section>
 
-      <!-- 月ごとの食費推移グラフ -->
-      <section class="card">
-        <div class="card-header">
-          <h2>月ごとの食費推移（直近6ヶ月）</h2>
-          <span class="card-note">赤い点線＝予算</span>
-        </div>
-        <div id="monthlyChartContainer" class="bar-chart-container"></div>
-      </section>
-    </div>
+        <div class="pricing-grid">
+          <div class="pricing-card" id="plan-card-free">
+            <div class="pricing-header">
+              <h3>無料プラン</h3>
+              <p class="pricing-price">¥0<span> / 月</span></p>
+              <p class="pricing-target">まずは手軽に食費を記録したい方へ</p>
+            </div>
+            <ul class="pricing-features">
+              <li class="is-included">購入金額の手入力記録・編集・削除</li>
+              <li class="is-included">月ごとの食費推移グラフ</li>
+              <li class="is-included">食品別（8カテゴリ）の支出ドーナツグラフ</li>
+              <li class="is-included">予算超過・事前アラート通知</li>
+              <li class="is-excluded">レシート自動読み取り（OCR）</li>
+              <li class="is-excluded">CSV出力・月次レポート</li>
+              <li class="is-excluded">家族・同居人とのデータ共有</li>
+              <li class="is-excluded">AI食費コーチの節約アドバイス</li>
+            </ul>
+            <button type="button" id="select-free-plan-btn" class="btn btn-outline btn-block">現在のプラン</button>
+          </div>
 
-    <!-- 下段：履歴一覧 -->
-    <section class="card history-card">
-      <div class="card-header">
-        <h2>購入履歴一覧</h2>
-        <div class="history-tools">
-          <button type="button" id="exportCsvBtn" class="btn btn-outline btn-sm">CSV出力</button>
-          <button type="button" id="loadSampleBtn" class="btn btn-outline btn-sm">サンプル追加</button>
-          <button type="button" id="clearAllBtn" class="btn btn-danger-outline btn-sm">全削除</button>
+          <div class="pricing-card is-featured" id="plan-card-pro">
+            <div class="recommended-ribbon">おすすめ</div>
+            <div class="pricing-header">
+              <h3>プラスプラン</h3>
+              <p class="pricing-price">¥480<span> / 月</span></p>
+              <p class="pricing-target">手間なく続けたい・家族と管理したい方へ（年額なら ¥4,560 / 年）</p>
+            </div>
+            <ul class="pricing-features">
+              <li class="is-included">無料プランのすべての機能</li>
+              <li class="is-included"><strong>レシート自動読み取り（OCR）無制限</strong></li>
+              <li class="is-included"><strong>CSVエクスポート（Excel対応）</strong></li>
+              <li class="is-included"><strong>家族・パートナーとの家計簿共有</strong></li>
+              <li class="is-included"><strong>AI食費コーチによる節約アドバイス</strong></li>
+              <li class="is-included">広告非表示・カスタムカテゴリ枠</li>
+            </ul>
+            <button type="button" id="select-pro-plan-btn" class="btn btn-pro btn-block">プラスプランを試す（デモ）</button>
+          </div>
         </div>
-      </div>
+      </article>
 
-      <div class="table-wrap">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>日付</th>
-              <th>食品カテゴリ</th>
-              <th>品名・メモ</th>
-              <th class="text-right">金額</th>
-              <th class="text-center">操作</th>
-            </tr>
-          </thead>
-          <tbody id="historyBody"></tbody>
-        </table>
-        <p id="emptyHistoryMsg" class="empty-msg hidden">この月の記録はまだありません。上のフォームから入力してください。</p>
+      <!-- Family Sharing Preview & Data Management -->
+      <div class="insights-grid mt-card">
+        <article class="card">
+          <div class="title-with-badge">
+            <h2 class="card-title">家族・同居人との共有</h2>
+            <span class="badge-pro">PRO</span>
+          </div>
+          <p class="card-subtitle">買い物担当者みんなでリアルタイムに同じ食費ノートを管理できます。</p>
+          <div id="family-share-box" class="family-share-box"></div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">データ管理</h2>
+          <p class="card-subtitle">すべての記録はお使いのブラウザ（localStorage）に保存されます。</p>
+          <div class="data-actions">
+            <button type="button" id="reset-sample-btn" class="btn btn-outline">サンプルデータを再読込</button>
+            <button type="button" id="clear-all-btn" class="btn btn-danger-outline">全データを削除</button>
+          </div>
+        </article>
       </div>
     </section>
   </main>
 
-  <!-- 有料プラン（レシート自動読み取り）モーダル -->
-  <div id="premiumModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle">
+  <footer class="site-footer">
+    <p>しょくひノート — データはブラウザ内に保存されます。レシートOCR・課金処理・家族共有はデモ表示です。</p>
+  </footer>
+
+  <!-- MODAL: Add / Edit Record -->
+  <div id="record-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="record-modal-title" hidden>
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="premiumModalTitle">📷 レシート自動読み取り（有料プラン）</h2>
-        <button type="button" id="closePremiumBtn" class="icon-close" aria-label="閉じる">×</button>
+        <h2 id="record-modal-title" class="card-title">食費を記録する</h2>
+        <button type="button" class="icon-btn" id="close-record-modal-btn" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-
-      <div class="modal-body">
-        <p class="modal-lead">
-          スマホでレシートを撮るだけで、日付・品目・金額を自動で振り分けて記録できるプレミアム機能です。
-        </p>
-
-        <div class="plan-grid">
-          <div class="plan-box">
-            <h3>無料プラン</h3>
-            <p class="plan-price">¥0<span> / 月</span></p>
-            <ul>
-              <li>手入力での食費記録</li>
-              <li>月別・食品別グラフ表示</li>
-              <li>予算超過アラート通知</li>
-            </ul>
+      <form id="record-form" class="modal-form">
+        <input type="hidden" id="record-id">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="record-date">日付 <span class="req">*</span></label>
+            <input type="date" id="record-date" class="input" required>
           </div>
-          <div class="plan-box plan-pro">
-            <span class="plan-badge">おすすめ</span>
-            <h3>プレミアムプラン</h3>
-            <p class="plan-price">¥380<span> / 月</span></p>
-            <ul>
-              <li><strong>レシート自動読み取り（OCR）</strong></li>
-              <li>食品カテゴリのAI自動分類</li>
-              <li>家族への月次レポート自動共有</li>
-            </ul>
+          <div class="form-field">
+            <label for="record-amount">金額（円） <span class="req">*</span></label>
+            <input type="number" id="record-amount" class="input" min="1" max="1000000" step="1" placeholder="例: 1280" required>
           </div>
         </div>
-
-        <!-- プレゼン・動作確認用の疑似レシート読み取り体験 -->
-        <div class="demo-scan-box">
-          <h3>体験デモ（疑似レシート読み取り）</h3>
-          <p>下のボタンを押すと、スーパーのレシートを読み取った想定で3件の食品データを自動登録します。</p>
-          <button type="button" id="demoScanBtn" class="btn btn-premium btn-full">
-            ✨ サンプルレシートを読み取って自動入力する
-          </button>
+        <div class="form-field">
+          <label for="record-category">食品カテゴリ <span class="req">*</span></label>
+          <select id="record-category" class="select" required></select>
         </div>
+        <div class="form-field">
+          <label for="record-item">品名・お店 <span class="req">*</span></label>
+          <input type="text" id="record-item" class="input" maxlength="60" placeholder="例: スーパー買い物、牛丼、牛乳と卵" required>
+        </div>
+        <div class="form-field">
+          <label for="record-memo">メモ（任意）</label>
+          <input type="text" id="record-memo" class="input" maxlength="100" placeholder="例: 3日分の食材まとめ買い">
+        </div>
+        <div class="quick-amounts" aria-label="よく使う金額">
+          <span class="quick-label">クイック入力:</span>
+          <button type="button" class="quick-amt-btn" data-amt="500">¥500</button>
+          <button type="button" class="quick-amt-btn" data-amt="1000">¥1,000</button>
+          <button type="button" class="quick-amt-btn" data-amt="1500">¥1,500</button>
+          <button type="button" class="quick-amt-btn" data-amt="3000">¥3,000</button>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-record-modal-btn">キャンセル</button>
+          <button type="submit" class="btn btn-primary" id="save-record-btn">記録を保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Upgrade / Plan Preview -->
+  <div id="upgrade-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="upgrade-modal-title" hidden>
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <div class="title-with-badge">
+          <h2 id="upgrade-modal-title" class="card-title">しょくひノート プラス</h2>
+          <span class="badge-pro">月額 ¥480</span>
+        </div>
+        <button type="button" class="icon-btn" id="close-upgrade-modal-btn" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body-pad">
+        <p id="upgrade-reason-text" class="upgrade-reason">この機能はプラスプランでご利用いただけます。</p>
+        <ul class="pricing-features compact-features">
+          <li class="is-included">レシート自動読み取り（OCR）で一括記帳</li>
+          <li class="is-included">CSV出力（Excel対応）</li>
+          <li class="is-included">家族・同居人とのリアルタイム共有</li>
+          <li class="is-included">AI食費コーチの節約アドバイス</li>
+        </ul>
+        <p class="demo-note">※ デモモードを有効化しても実際の決済や外部通信は一切発生しません。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancel-upgrade-btn">あとにする</button>
+        <button type="button" class="btn btn-pro" id="confirm-demo-pro-btn">無料でデモ体験を開始</button>
       </div>
     </div>
   </div>
 
-  <!-- トースト通知 -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-
-  <footer class="app-footer">
-    <p>しょくひノート — 食費の見える化・予算管理プロトタイプ</p>
-  </footer>
-
-  <script src="script.js"></script>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
