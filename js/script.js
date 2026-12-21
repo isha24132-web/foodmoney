@@ -1,147 +1,72 @@
-
-const loadingAreaGrey = document.querySelector('#loading');
-const loadingAreaGreen = document.querySelector('#loading-screen');
-const loadingText = document.querySelector('#loading p');
-
-window.addEventListener('load', () => {
-  
-  loadingAreaGrey.animate(
-    {
-      opacity: [1, 0],
-      visibility: 'hidden',
-    },
-    {
-      duration: 2000,
-      delay: 1200,
-      easing: 'ease',
-      fill: 'forwards',
-    }
-  );
-
-  
-  loadingAreaGreen.animate(
-    {
-      translate: ['0 100vh', '0 0', '0 -100vh']
-    },
-    {
-      duration: 2000,
-      delay: 800,
-      easing: 'ease',
-      fill: 'forwards',
-    }
-  );  
-
-  
-  loadingText.animate(
-    [
-      {
-        opacity: 1,
-        offset: .8  
-      },
-      {
-        opacity: 0,
-        offset: 1  
-      },
-    ], 
-    {
-      duration: 1200,
-      easing: 'ease',
-      fill: 'forwards',
-    }
-  );
-});
-
-
-const mainImage = document.querySelector('.gallery-image img');
-const thumbImages = document.querySelectorAll('.gallery-thumbnails img');
-
-// for(let i = 0; i < thumbImages.length; i++) {
-//   thumbImages[i].addEventListener('mouseover', (event) => {
-//       mainImage.src = event.target.src;
-//       mainImage.animate({opacity: [0, 1]}, 500);
-//   });
-// }
-thumbImages.forEach((thumbImage)=>{
-  thumbImage.addEventListener('mouseover', (event) => {
-      mainImage.src = event.target.src;
-      mainImage.animate({opacity: [0, 1]}, 500);
-  });
-});
-
-
-const menuOpen = document.querySelector('#menu-open');
-const menuClose = document.querySelector('#menu-close');
-const menuPanel = document.querySelector('#menu-panel');
-const menuItems = document.querySelectorAll('#menu-panel li');
-const menuOptions = {
-  duration: 1400,
-  easing: 'ease',
-  fill: 'forwards',
+// ===== 設定・定数 =====
+const STORAGE_KEYS = {
+  RECORDS: "shokuhi_note_records_v1",
+  BUDGET: "shokuhi_note_budget_v1"
 };
 
-
-menuOpen.addEventListener('click', () => {
-  menuPanel.animate({translate: ['100vw', 0]}, menuOptions);
-
-  menuItems.forEach((menuItem, index) => {
-    menuItem.animate(
-      {
-        opacity: [0, 1],
-        translate: ['2rem', 0],
-      },
-      {
-        duration: 2400,
-        delay: 300 * index,
-        easing: 'ease',
-        fill: 'forwards',
-      }
-    );
-  });
-});
-
-
-menuClose.addEventListener('click', () => {
-  menuPanel.animate({translate: [0, '100vw']}, menuOptions);
-  menuItems.forEach((menuItem) => {
-    menuItem.animate({opacity: [1, 0]}, menuOptions);
-  });
-});
-
-
-const animateFade = (entries, obs) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.animate(
-        {
-          opacity: [0, 1],
-          filter: ['blur(.4rem)', 'blur(0)'], 
-          translate: ['0 4rem', 0],
-        },
-        {
-          duration: 2000,
-          easing: 'ease',
-          fill: 'forwards',
-        }
-      );
-      
-      obs.unobserve(entry.target);
-    }
-  });
+const CATEGORY_COLORS = {
+  "野菜・果物": "#22c55e",
+  "肉・魚": "#ef4444",
+  "主食・パン": "#f59e0b",
+  "乳製品・卵": "#3b82f6",
+  "お菓子・飲料": "#a855f7",
+  "外食・総菜": "#ec4899",
+  "その他食品": "#64748b"
 };
 
+// ===== 状態 =====
+let records = [];
+let monthlyBudget = 30000;
+let selectedMonth = getTodayMonthStr();
 
-const fadeObserver = new IntersectionObserver(animateFade);
+// ===== DOM要素 =====
+const monthPicker = document.getElementById("monthPicker");
+const summaryMonthTitle = document.getElementById("summaryMonthTitle");
+const categoryChartNote = document.getElementById("categoryChartNote");
 
+const totalSpentEl = document.getElementById("totalSpent");
+const budgetAmountEl = document.getElementById("budgetAmount");
+const remainingLabelEl = document.getElementById("remainingLabel");
+const remainingAmountEl = document.getElementById("remainingAmount");
+const usagePercentEl = document.getElementById("usagePercent");
+const progressFillEl = document.getElementById("progressFill");
 
-const fadeElements = document.querySelectorAll('.fadein');
-fadeElements.forEach((fadeElement) => {
-  fadeObserver.observe(fadeElement);
-});
+const budgetAlertEl = document.getElementById("budgetAlert");
+const budgetAlertIconEl = document.getElementById("budgetAlertIcon");
+const budgetAlertTitleEl = document.getElementById("budgetAlertTitle");
+const budgetAlertMessageEl = document.getElementById("budgetAlertMessage");
 
+const editBudgetBtn = document.getElementById("editBudgetBtn");
+const budgetForm = document.getElementById("budgetForm");
+const budgetInput = document.getElementById("budgetInput");
+const cancelBudgetBtn = document.getElementById("cancelBudgetBtn");
 
+const expenseForm = document.getElementById("expenseForm");
+const dateInput = document.getElementById("dateInput");
+const categoryInput = document.getElementById("categoryInput");
+const itemInput = document.getElementById("itemInput");
+const amountInput = document.getElementById("amountInput");
 
+const donutChartContainer = document.getElementById("donutChartContainer");
+const categoryLegend = document.getElementById("categoryLegend");
+const monthlyChartContainer = document.getElementById("monthlyChartContainer");
 
+const historyBody = document.getElementById("historyBody");
+const emptyHistoryMsg = document.getElementById("emptyHistoryMsg");
 
-const keyframes = {
-  color: ['transparent', '#fc2', '#0c6', '#0bd', '#f66'],
-};
+const exportCsvBtn = document.getElementById("exportCsvBtn");
+const loadSampleBtn = document.getElementById("loadSampleBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
+
+const openPremiumBtn = document.getElementById("openPremiumBtn");
+const premiumModal = document.getElementById("premiumModal");
+const closePremiumBtn = document.getElementById("closePremiumBtn");
+const demoScanBtn = document.getElementById("demoScanBtn");
+
+const toastEl = document.getElementById("toast");
+
+// ===== 初期化 =====
+init();
+
+function init() {
+  loadData();
