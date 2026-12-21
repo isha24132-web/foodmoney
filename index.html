@@ -1,99 +1,240 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WCB Fashion Collection</title>
-    <link rel="stylesheet" href="https://unpkg.com/ress/dist/ress.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <script src="js/script.js" defer></script>
-    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>しょくひノート｜かんたん食費管理アプリ</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
-    <div id="loading">
-        <p>Loading...</p>
-        <div id="loading-screen"></div>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🥬</span>
+        <div>
+          <h1>しょくひノート</h1>
+          <p class="brand-sub">毎月の食費を見える化・使いすぎ防止</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="month-picker-label">
+          <span>表示月</span>
+          <input type="month" id="monthPicker">
+        </label>
+        <button type="button" id="openPremiumBtn" class="btn btn-premium">
+          📷 レシート読取 (有料)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 予算超過・注意アラート -->
+    <section id="budgetAlert" class="alert-banner hidden" role="alert">
+      <span id="budgetAlertIcon" class="alert-icon">⚠️</span>
+      <div class="alert-text">
+        <strong id="budgetAlertTitle">予算を超過しています！</strong>
+        <p id="budgetAlertMessage"></p>
+      </div>
+    </section>
+
+    <!-- 上段：サマリー＆記録フォーム -->
+    <div class="grid-top">
+      <!-- 今月の予算サマリー -->
+      <section class="card summary-card">
+        <div class="card-header">
+          <h2 id="summaryMonthTitle">今月の食費状況</h2>
+          <button type="button" id="editBudgetBtn" class="btn btn-outline btn-sm">予算を設定</button>
+        </div>
+
+        <div class="summary-numbers">
+          <div class="stat-box">
+            <span class="stat-label">今月の食費合計</span>
+            <strong id="totalSpent" class="stat-value">¥0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">月間予算</span>
+            <strong id="budgetAmount" class="stat-value">¥30,000</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" id="remainingLabel">残り予算</span>
+            <strong id="remainingAmount" class="stat-value stat-safe">¥30,000</strong>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>予算消化率</span>
+            <strong id="usagePercent">0%</strong>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 予算編集エリア（トグル表示） -->
+        <form id="budgetForm" class="budget-form hidden">
+          <label for="budgetInput">月の食費予算（円）</label>
+          <div class="budget-input-row">
+            <input type="number" id="budgetInput" min="1000" step="1000" required>
+            <button type="submit" class="btn btn-primary btn-sm">保存</button>
+            <button type="button" id="cancelBudgetBtn" class="btn btn-outline btn-sm">取消</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 食費の記録フォーム -->
+      <section class="card form-card">
+        <div class="card-header">
+          <h2>購入金額を記録</h2>
+          <span class="badge-free">基本無料</span>
+        </div>
+
+        <form id="expenseForm" class="expense-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dateInput">日付</label>
+              <input type="date" id="dateInput" required>
+            </div>
+            <div class="form-group">
+              <label for="categoryInput">食品カテゴリ</label>
+              <select id="categoryInput" required>
+                <option value="野菜・果物">野菜・果物</option>
+                <option value="肉・魚">肉・魚</option>
+                <option value="主食・パン">主食・パン</option>
+                <option value="乳製品・卵">乳製品・卵</option>
+                <option value="お菓子・飲料">お菓子・飲料</option>
+                <option value="外食・総菜">外食・総菜</option>
+                <option value="その他食品">その他食品</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="itemInput">品名・メモ</label>
+              <input type="text" id="itemInput" placeholder="例：スーパーでキャベツと卵" maxlength="40" required>
+            </div>
+            <div class="form-group">
+              <label for="amountInput">金額（円）</label>
+              <input type="number" id="amountInput" placeholder="例：1280" min="1" max="999999" required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-full">＋ 支出を記録する</button>
+          </div>
+        </form>
+      </section>
     </div>
 
-    
-    <nav>
-        <button id="menu-open" class="btn-menu">
-            <svg height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-                <title>メニューを開く</title>
-                <path clip-rule="evenodd" d="m4.25 8c0-.41421.33579-.75.75-.75h14c.4142 0 .75.33579.75.75s-.3358.75-.75.75h-14c-.41421 0-.75-.33579-.75-.75zm0 4c0-.4142.33579-.75.75-.75h14c.4142 0 .75.3358.75.75s-.3358.75-.75.75h-14c-.41421 0-.75-.3358-.75-.75zm.75 3.25c-.41421 0-.75.3358-.75.75s.33579.75.75.75h14c.4142 0 .75-.3358.75-.75s-.3358-.75-.75-.75z" fill-rule="evenodd"/>
-            </svg>
-        </button>
-        <div id="menu-panel">
-            <button id="menu-close" class="btn-menu">
-                <svg height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-                    <title>メニューを閉じる</title>
-                    <path clip-rule="evenodd" d="m7.53033 6.46967c-.29289-.29289-.76777-.29289-1.06066 0s-.29289.76777 0 1.06066l4.46963 4.46967-4.46963 4.4697c-.29289.2929-.29289.7677 0 1.0606s.76777.2929 1.06066 0l4.46967-4.4696 4.4697 4.4696c.2929.2929.7677.2929 1.0606 0s.2929-.7677 0-1.0606l-4.4696-4.4697 4.4696-4.46967c.2929-.29289.2929-.76777 0-1.06066s-.7677-.29289-1.0606 0l-4.4697 4.46963z" fill-rule="evenodd"/>
-                </svg>
-            </button>
-            <ul class="menu-list">
-                <li><a href="#">Online Shop</a></li>
-                <li><a href="https://x.com/?lang=ja">Twitter</a></li>
-                <li><a href="https://www.instagram.com/">Instagram</a></li>
-                <li><a href="https://www.youtube.com/?app=desktop&hl=ja">YouTube</a></li>
-                <li><a href="mailto:hello@example.com">Contact</a></li>
+    <!-- 中段：グラフ2種 -->
+    <div class="grid-charts">
+      <!-- 食品別グラフ -->
+      <section class="card">
+        <div class="card-header">
+          <h2>食品別の支出割合</h2>
+          <span class="card-note" id="categoryChartNote">選択中の月</span>
+        </div>
+        <div class="donut-layout">
+          <div class="donut-wrap" id="donutChartContainer"></div>
+          <ul id="categoryLegend" class="legend-list"></ul>
+        </div>
+      </section>
+
+      <!-- 月ごとの食費推移グラフ -->
+      <section class="card">
+        <div class="card-header">
+          <h2>月ごとの食費推移（直近6ヶ月）</h2>
+          <span class="card-note">赤い点線＝予算</span>
+        </div>
+        <div id="monthlyChartContainer" class="bar-chart-container"></div>
+      </section>
+    </div>
+
+    <!-- 下段：履歴一覧 -->
+    <section class="card history-card">
+      <div class="card-header">
+        <h2>購入履歴一覧</h2>
+        <div class="history-tools">
+          <button type="button" id="exportCsvBtn" class="btn btn-outline btn-sm">CSV出力</button>
+          <button type="button" id="loadSampleBtn" class="btn btn-outline btn-sm">サンプル追加</button>
+          <button type="button" id="clearAllBtn" class="btn btn-danger-outline btn-sm">全削除</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>日付</th>
+              <th>食品カテゴリ</th>
+              <th>品名・メモ</th>
+              <th class="text-right">金額</th>
+              <th class="text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <p id="emptyHistoryMsg" class="empty-msg hidden">この月の記録はまだありません。上のフォームから入力してください。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 有料プラン（レシート自動読み取り）モーダル -->
+  <div id="premiumModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="premiumModalTitle">📷 レシート自動読み取り（有料プラン）</h2>
+        <button type="button" id="closePremiumBtn" class="icon-close" aria-label="閉じる">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-lead">
+          スマホでレシートを撮るだけで、日付・品目・金額を自動で振り分けて記録できるプレミアム機能です。
+        </p>
+
+        <div class="plan-grid">
+          <div class="plan-box">
+            <h3>無料プラン</h3>
+            <p class="plan-price">¥0<span> / 月</span></p>
+            <ul>
+              <li>手入力での食費記録</li>
+              <li>月別・食品別グラフ表示</li>
+              <li>予算超過アラート通知</li>
             </ul>
-        </div>
-    </nav>
-    
-    <section class="hero">
-        <h1 class="title">WCB Fashion<br>Collection</h1>
-    </section>
-    
-    <section class="concept">
-        <div class="wrapper">
-            <h2 class="title fadein">Concept</h2>
-            <p class="fadein">
-                当たり前の日々を、ほんの少しだけ華やかに彩りたい。そんな思いから新しいファッションブランドが生まれました。
-                軽やかで優しく、着心地のいい素材をベースにしているため、
-                どんな瞬間でも柔らかな笑顔で過ごせるはず。
-                WCB Fashion Collectionで、「あなたらしさ」を一緒に探してみませんか？
-            </p>
-        </div>
-        <img src="images/concept.jpg" alt="">
-    </section>
-    
-    <section class="gallery">
-        <div class="gallery-image">
-            <img src="images/img1.jpg" alt="">
-        </div>
-        <div class="gallery-content wrapper">
-            <h2 class="title fadein">Lookbook</h2>
-            <ul class="gallery-thumbnails">
-                <li class="fadein"><img src="images/img1.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img2.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img3.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img4.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img5.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img6.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img7.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img8.jpg" alt=""></li>
-                <li class="fadein"><img src="images/img9.jpg" alt=""></li>
+          </div>
+          <div class="plan-box plan-pro">
+            <span class="plan-badge">おすすめ</span>
+            <h3>プレミアムプラン</h3>
+            <p class="plan-price">¥380<span> / 月</span></p>
+            <ul>
+              <li><strong>レシート自動読み取り（OCR）</strong></li>
+              <li>食品カテゴリのAI自動分類</li>
+              <li>家族への月次レポート自動共有</li>
             </ul>
+          </div>
         </div>
-    </section>
-    
-    <section class="shop">
-        <div class="shop-content wrapper">
-            <h2 class="title fadein">Shop</h2>
-            <p class="fadein">いつでも送料無料。便利なオンラインショップをご利用ください。</p>
-            <a class="btn fadein" href="#">オンラインショップ</a>
-            
-            <h3 class="fadein">六本木店</h3>
-            <p class="fadein">
-                東京都港区六本木2-4-5<br>
-                営業日：金・土・日・祝<br>
-                営業時間：11:00〜18:00
-            </p>
+
+        <!-- プレゼン・動作確認用の疑似レシート読み取り体験 -->
+        <div class="demo-scan-box">
+          <h3>体験デモ（疑似レシート読み取り）</h3>
+          <p>下のボタンを押すと、スーパーのレシートを読み取った想定で3件の食品データを自動登録します。</p>
+          <button type="button" id="demoScanBtn" class="btn btn-premium btn-full">
+            ✨ サンプルレシートを読み取って自動入力する
+          </button>
         </div>
-    </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    <p>しょくひノート — 食費の見える化・予算管理プロトタイプ</p>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
